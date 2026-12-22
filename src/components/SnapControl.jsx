@@ -1,18 +1,18 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, AlertCircle } from 'lucide-react';
-import { personalInfo } from '../data/portfolioData';
 
-const SECTION_ORDER = ['hero', 'about', 'projects', 'contact'];
 const COOLDOWN_MS = 800;
-const DOUBLE_SNAP_MIN_MS = 180;
-const DOUBLE_SNAP_MAX_MS = 450;
+const DOUBLE_SNAP_MIN_MS = 150;
+const DOUBLE_SNAP_MAX_MS = 550;
 const MAX_SPIKE_DURATION_MS = 80;
 
-export default function SnapControl() {
+export default function SnapControl({ onOpenResume }) {
   const [isEnabled, setIsEnabled] = useState(false);
   const [snapDetected, setSnapDetected] = useState(false);
-  const [statusLabel, setStatusLabel] = useState('');
+  const [hudLabel, setHudLabel] = useState('');
+  const [transitionKey, setTransitionKey] = useState(0);
+  const [showShimmer, setShowShimmer] = useState(false);
   const [micError, setMicError] = useState(false);
 
   const audioCtxRef = useRef(null);
@@ -20,42 +20,60 @@ export default function SnapControl() {
   const rafRef = useRef(null);
   const pendingTimerRef = useRef(null);
   const feedbackTimerRef = useRef(null);
+  const shimmerTimerRef = useRef(null);
   const errorTimerRef = useRef(null);
 
-  const scrollToNextSection = useCallback(() => {
-    const sections = SECTION_ORDER.map((id) => ({
-      id,
-      el: document.getElementById(id),
-    })).filter((s) => s.el);
+  const triggerSnapEffects = useCallback((label, withShimmer) => {
+    setSnapDetected(true);
+    setHudLabel(label);
+    setTransitionKey((k) => k + 1);
 
-    if (sections.length === 0) return;
+    if (withShimmer) {
+      setShowShimmer(true);
+      if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
+      shimmerTimerRef.current = setTimeout(() => setShowShimmer(false), 540);
+    }
 
-    const scrollMid = window.scrollY + window.innerHeight * 0.35;
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => {
+      setSnapDetected(false);
+      setHudLabel('');
+    }, 1100);
+  }, []);
+
+  const scrollToNextTarget = useCallback(() => {
+    const elements = Array.from(document.querySelectorAll('[data-snap-target]'));
+    if (elements.length === 0) return;
+
+    const scrollY = window.scrollY;
+    const threshold = scrollY + window.innerHeight * 0.35;
     let currentIndex = 0;
 
-    sections.forEach((sec, idx) => {
-      if (sec.el.offsetTop <= scrollMid) {
+    elements.forEach((el, idx) => {
+      const docTop = el.getBoundingClientRect().top + scrollY;
+      if (docTop <= threshold) {
         currentIndex = idx;
       }
     });
 
-    const nextSection = sections[(currentIndex + 1) % sections.length];
-    nextSection.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+    const nextEl = elements[(currentIndex + 1) % elements.length];
+    const nextLabel = nextEl.getAttribute('data-snap-target') || 'Next';
+    const nextDocTop = nextEl.getBoundingClientRect().top + scrollY;
+    const offset = nextEl.id ? 0 : 96;
 
-  const openResume = useCallback(() => {
-    window.open(personalInfo.resumePath, '_blank', 'noopener,noreferrer');
-  }, []);
+    triggerSnapEffects(`→ ${nextLabel}`, true);
+    window.scrollTo({
+      top: Math.max(0, nextDocTop - offset),
+      behavior: 'smooth',
+    });
+  }, [triggerSnapEffects]);
 
-  const triggerVisualPulse = useCallback((label) => {
-    setSnapDetected(true);
-    setStatusLabel(label);
-    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    feedbackTimerRef.current = setTimeout(() => {
-      setSnapDetected(false);
-      setStatusLabel('');
-    }, 900);
-  }, []);
+  const openResumeModal = useCallback(() => {
+    triggerSnapEffects('✦ Resume', false);
+    if (onOpenResume) {
+      onOpenResume();
+    }
+  }, [onOpenResume, triggerSnapEffects]);
 
   const stopListening = useCallback(() => {
     if (rafRef.current) {
@@ -133,7 +151,7 @@ export default function SnapControl() {
       const registerValidSnap = (now) => {
         if (now < cooldownUntil) return;
 
-        // Check if this completes a double-snap (180ms - 450ms after first snap)
+        // Double snap (150ms - 550ms) -> Open in-page Resume Modal
         if (firstSnapTime > 0) {
           const delta = now - firstSnapTime;
           if (delta >= DOUBLE_SNAP_MIN_MS && delta <= DOUBLE_SNAP_MAX_MS) {
@@ -143,24 +161,21 @@ export default function SnapControl() {
             }
             firstSnapTime = 0;
             cooldownUntil = now + COOLDOWN_MS;
-            triggerVisualPulse('Resume');
-            openResume();
+            openResumeModal();
             return;
           }
           if (delta < DOUBLE_SNAP_MIN_MS) {
-            // Ignore echo/bounce within 180ms
             return;
           }
         }
 
-        // First snap: wait up to DOUBLE_SNAP_MAX_MS for an optional second snap
+        // First snap -> Wait up to DOUBLE_SNAP_MAX_MS for an optional second snap
         firstSnapTime = now;
         if (pendingTimerRef.current) clearTimeout(pendingTimerRef.current);
         pendingTimerRef.current = setTimeout(() => {
           firstSnapTime = 0;
           cooldownUntil = performance.now() + COOLDOWN_MS;
-          triggerVisualPulse('Next');
-          scrollToNextSection();
+          scrollToNextTarget();
         }, DOUBLE_SNAP_MAX_MS);
       };
 
@@ -178,7 +193,6 @@ export default function SnapControl() {
           ratio > 1.45;
 
         if (!spikeActive) {
-          // Adapt ambient baseline slowly when idle
           bgHigh = bgHigh * 0.92 + highAvg * 0.08;
 
           if (isCrispSpike && now >= cooldownUntil) {
@@ -190,7 +204,6 @@ export default function SnapControl() {
           const elapsed = now - spikeStart;
 
           if (elapsed > MAX_SPIKE_DURATION_MS && highAvg > 0.1) {
-            // Sustained sound (speech, music, door/desk noise) -> reject
             spikeRejected = true;
           }
 
@@ -214,12 +227,13 @@ export default function SnapControl() {
       if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
       errorTimerRef.current = setTimeout(() => setMicError(false), 3000);
     }
-  }, [openResume, scrollToNextSection, stopListening, triggerVisualPulse]);
+  }, [openResumeModal, scrollToNextTarget, stopListening]);
 
   useEffect(() => {
     return () => {
       stopListening();
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
       if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
     };
   }, [stopListening]);
@@ -233,71 +247,115 @@ export default function SnapControl() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5">
-      {/* Graceful Mic Unavailable Toast */}
+    <>
+      {/* Vertical Gold Shimmer Line Sweeping Across Viewport on Scroll Glide */}
       <AnimatePresence>
-        {micError && (
+        {showShimmer && (
           <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            aria-live="polite"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#121216]/95 backdrop-blur-xl border border-white/15 text-xs text-[#F5F5F7] shadow-[0_8px_28px_rgba(0,0,0,0.65)]"
-          >
-            <AlertCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span>Mic unavailable</span>
-          </motion.div>
+            key={`shimmer-${transitionKey}`}
+            initial={{ y: '0vh', opacity: 0 }}
+            animate={{ y: '100vh', opacity: [0, 0.9, 0.85, 0] }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent shadow-[0_0_18px_rgba(212,175,55,0.85)]"
+          />
         )}
       </AnimatePresence>
 
-      {/* Minimal Floating Pill Toggle */}
-      <button
-        type="button"
-        onClick={handleToggle}
-        aria-pressed={isEnabled}
-        title={
-          isEnabled
-            ? 'Snap Mode ON — 1 snap: next section · 2 snaps: open resume'
-            : 'Enable acoustic Snap Mode navigation'
-        }
-        className={`group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#121216]/90 backdrop-blur-xl border transition-all duration-300 cursor-pointer shadow-[0_10px_32px_rgba(0,0,0,0.55)] ${
-          isEnabled
-            ? 'border-[#D4AF37] ring-1 ring-[#D4AF37]/40 text-[#F3E5AB] shadow-[0_0_24px_rgba(212,175,55,0.22)]'
-            : 'border-white/10 text-[#9CA3AF] hover:border-[#D4AF37]/45 hover:text-[#F5F5F7]'
-        }`}
-      >
-        {isEnabled ? (
-          <Mic className="w-3.5 h-3.5 text-[#D4AF37]" />
-        ) : (
-          <MicOff className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#D4AF37] transition-colors" />
-        )}
-
-        <span className="text-xs font-medium tracking-wide">Snap Mode</span>
-
-        {/* Pulsing gold indicator dot on snap detection / active listening */}
-        <span className="relative flex h-2 w-2 items-center justify-center">
-          {snapDetected && (
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3E5AB] opacity-90" />
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5">
+        {/* Floating HUD Target Badge */}
+        <AnimatePresence>
+          {hudLabel && (
+            <motion.div
+              key={`hud-${transitionKey}`}
+              initial={{ opacity: 0, y: 8, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.95 }}
+              transition={{ duration: 0.22 }}
+              role="status"
+              aria-live="polite"
+              className="px-3.5 py-1.5 rounded-full bg-[#121216]/95 backdrop-blur-xl border border-[#D4AF37]/50 text-xs font-display font-medium tracking-wide text-[#F3E5AB] shadow-[0_8px_28px_rgba(212,175,55,0.2)]"
+            >
+              {hudLabel}
+            </motion.div>
           )}
-          <span
-            className={`relative inline-flex rounded-full h-1.5 w-1.5 transition-colors duration-200 ${
-              snapDetected
-                ? 'bg-[#F3E5AB] shadow-[0_0_10px_#F3E5AB]'
-                : isEnabled
-                ? 'bg-[#D4AF37]'
-                : 'bg-white/20'
-            }`}
-          />
-        </span>
+        </AnimatePresence>
 
-        {statusLabel && (
-          <span className="text-[10px] uppercase tracking-[0.16em] text-[#D4AF37] pl-0.5">
-            {statusLabel}
-          </span>
-        )}
-      </button>
-    </div>
+        {/* Graceful Mic Unavailable Toast */}
+        <AnimatePresence>
+          {micError && (
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#121216]/95 backdrop-blur-xl border border-white/15 text-xs text-[#F5F5F7] shadow-[0_8px_28px_rgba(0,0,0,0.65)]"
+            >
+              <AlertCircle className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>Mic unavailable</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Minimal Floating Pill Toggle + Expanding Gold Ripple */}
+        <div className="relative">
+          <AnimatePresence>
+            {snapDetected && (
+              <motion.span
+                key={`ripple-${transitionKey}`}
+                initial={{ scale: 0.95, opacity: 0.85 }}
+                animate={{ scale: 1.85, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full border border-[#D4AF37]"
+              />
+            )}
+          </AnimatePresence>
+
+          <button
+            type="button"
+            onClick={handleToggle}
+            aria-pressed={isEnabled}
+            title={
+              isEnabled
+                ? 'Snap Mode ON — 1 snap: next target · 2 snaps: open resume'
+                : 'Enable acoustic Snap Mode navigation'
+            }
+            className={`relative group flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#121216]/90 backdrop-blur-xl border transition-all duration-300 cursor-pointer shadow-[0_10px_32px_rgba(0,0,0,0.55)] ${
+              isEnabled
+                ? 'border-[#D4AF37] ring-1 ring-[#D4AF37]/40 text-[#F3E5AB] shadow-[0_0_24px_rgba(212,175,55,0.22)]'
+                : 'border-white/10 text-[#9CA3AF] hover:border-[#D4AF37]/45 hover:text-[#F5F5F7]'
+            }`}
+          >
+            {isEnabled ? (
+              <Mic className="w-3.5 h-3.5 text-[#D4AF37]" />
+            ) : (
+              <MicOff className="w-3.5 h-3.5 text-[#9CA3AF] group-hover:text-[#D4AF37] transition-colors" />
+            )}
+
+            <span className="text-xs font-medium tracking-wide">Snap Mode</span>
+
+            <span className="relative flex h-2 w-2 items-center justify-center">
+              {snapDetected && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F3E5AB] opacity-90" />
+              )}
+              <span
+                className={`relative inline-flex rounded-full h-1.5 w-1.5 transition-colors duration-200 ${
+                  snapDetected
+                    ? 'bg-[#F3E5AB] shadow-[0_0_10px_#F3E5AB]'
+                    : isEnabled
+                    ? 'bg-[#D4AF37]'
+                    : 'bg-white/20'
+                }`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+    </>
   );
 }

@@ -65,6 +65,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      data-snap-target="Hero"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className="snap-start relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden"

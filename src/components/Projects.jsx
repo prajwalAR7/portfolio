@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Github,
@@ -251,13 +251,19 @@ export default function Projects() {
         {/* Vertical Sticky-Stacking Card Deck */}
         <div ref={deckRef} className="relative pb-12">
           {projectsData.map((project, index) => (
-            <StackingProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              total={projectsData.length}
-              containerProgress={scrollYProgress}
-            />
+            <Fragment key={project.id}>
+              <div
+                data-snap-target={project.title}
+                aria-hidden="true"
+                className="h-0 scroll-mt-24 pointer-events-none"
+              />
+              <StackingProjectCard
+                project={project}
+                index={index}
+                total={projectsData.length}
+                containerProgress={scrollYProgress}
+              />
+            </Fragment>
           ))}
         </div>
       </div>

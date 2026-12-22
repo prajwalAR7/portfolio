@@ -12,7 +12,7 @@ export default function About() {
   const [portraitError, setPortraitError] = useState(false);
 
   return (
-    <section id="about" className="snap-start relative py-24 sm:py-32">
+    <section id="about" data-snap-target="About" className="snap-start relative py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Framed Portrait Spot */}

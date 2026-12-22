@@ -40,6 +40,7 @@ export default function Contact() {
   return (
     <footer
       id="contact"
+      data-snap-target="Contact"
       className="snap-start relative pt-24 sm:pt-32 pb-12 border-t border-white/10 overflow-hidden"
     >
       {/* Subtle warm radial footer glow */}

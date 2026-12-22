@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, AlertCircle } from 'lucide-react';
+import SnapTransitionOverlay from './SnapTransitionOverlay';
 
 const COOLDOWN_MS = 800;
 const DOUBLE_SNAP_MIN_MS = 150;
@@ -12,7 +13,7 @@ export default function SnapControl({ onOpenResume }) {
   const [snapDetected, setSnapDetected] = useState(false);
   const [hudLabel, setHudLabel] = useState('');
   const [transitionKey, setTransitionKey] = useState(0);
-  const [showShimmer, setShowShimmer] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
   const [micError, setMicError] = useState(false);
 
   const audioCtxRef = useRef(null);
@@ -20,26 +21,36 @@ export default function SnapControl({ onOpenResume }) {
   const rafRef = useRef(null);
   const pendingTimerRef = useRef(null);
   const feedbackTimerRef = useRef(null);
-  const shimmerTimerRef = useRef(null);
+  const overlayTimerRef = useRef(null);
   const errorTimerRef = useRef(null);
 
-  const triggerSnapEffects = useCallback((label, withShimmer) => {
-    setSnapDetected(true);
-    setHudLabel(label);
-    setTransitionKey((k) => k + 1);
-
-    if (withShimmer) {
-      setShowShimmer(true);
-      if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
-      shimmerTimerRef.current = setTimeout(() => setShowShimmer(false), 540);
-    }
-
-    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    feedbackTimerRef.current = setTimeout(() => {
-      setSnapDetected(false);
-      setHudLabel('');
-    }, 1100);
+  const prefersReducedMotion = useCallback(() => {
+    return (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }, []);
+
+  const triggerSnapEffects = useCallback(
+    (label) => {
+      setHudLabel(label);
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => {
+        setSnapDetected(false);
+        setHudLabel('');
+      }, 1100);
+
+      if (prefersReducedMotion()) return;
+
+      setSnapDetected(true);
+      setTransitionKey((k) => k + 1);
+      setShowOverlay(true);
+      if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
+      overlayTimerRef.current = setTimeout(() => setShowOverlay(false), 650);
+    },
+    [prefersReducedMotion]
+  );
 
   const scrollToNextTarget = useCallback(() => {
     const elements = Array.from(document.querySelectorAll('[data-snap-target]'));
@@ -61,15 +72,15 @@ export default function SnapControl({ onOpenResume }) {
     const nextDocTop = nextEl.getBoundingClientRect().top + scrollY;
     const offset = nextEl.id ? 0 : 96;
 
-    triggerSnapEffects(`→ ${nextLabel}`, true);
+    triggerSnapEffects(`→ ${nextLabel}`);
     window.scrollTo({
       top: Math.max(0, nextDocTop - offset),
-      behavior: 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
-  }, [triggerSnapEffects]);
+  }, [prefersReducedMotion, triggerSnapEffects]);
 
   const openResumeModal = useCallback(() => {
-    triggerSnapEffects('✦ Resume', false);
+    triggerSnapEffects('✦ Resume');
     if (onOpenResume) {
       onOpenResume();
     }
@@ -233,7 +244,7 @@ export default function SnapControl({ onOpenResume }) {
     return () => {
       stopListening();
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      if (shimmerTimerRef.current) clearTimeout(shimmerTimerRef.current);
+      if (overlayTimerRef.current) clearTimeout(overlayTimerRef.current);
       if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
     };
   }, [stopListening]);
@@ -248,20 +259,7 @@ export default function SnapControl({ onOpenResume }) {
 
   return (
     <>
-      {/* Vertical Gold Shimmer Line Sweeping Across Viewport on Scroll Glide */}
-      <AnimatePresence>
-        {showShimmer && (
-          <motion.div
-            key={`shimmer-${transitionKey}`}
-            initial={{ y: '0vh', opacity: 0 }}
-            animate={{ y: '100vh', opacity: [0, 0.9, 0.85, 0] }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-[2px] bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent shadow-[0_0_18px_rgba(212,175,55,0.85)]"
-          />
-        )}
-      </AnimatePresence>
+      <SnapTransitionOverlay triggerKey={transitionKey} isActive={showOverlay} />
 
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5">
         {/* Floating HUD Target Badge */}

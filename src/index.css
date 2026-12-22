@@ -58,3 +58,48 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 175, 55, 0.45);
 }
+
+/* Snap Mode: Champagne Fade Wash + Theme Sprinkles */
+@keyframes snapFadeWash {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes snapSprinkleDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--dx, -40px), var(--dy, -90px), 0) scale(1)
+      rotate(var(--rot, 45deg));
+    opacity: 0;
+  }
+}
+
+.snap-fade-wash {
+  animation: snapFadeWash 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.snap-sprinkle {
+  animation: snapSprinkleDrift var(--dur, 520ms) cubic-bezier(0.16, 1, 0.3, 1)
+    var(--delay, 0ms) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snap-fade-wash,
+  .snap-sprinkle {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

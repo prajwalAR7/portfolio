@@ -67,7 +67,7 @@ export default function Hero() {
       id="hero"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden"
+      className="snap-start relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden"
     >
       {/* Subtle radial warm-gold spotlight behind portrait with parallax */}
       <motion.div

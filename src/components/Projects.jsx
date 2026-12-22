@@ -221,7 +221,7 @@ export default function Projects() {
   });
 
   return (
-    <section id="projects" className="relative py-24 sm:py-32">
+    <section id="projects" className="snap-start relative py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* Section Header */}
         <motion.div

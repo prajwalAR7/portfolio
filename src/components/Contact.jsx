@@ -40,7 +40,7 @@ export default function Contact() {
   return (
     <footer
       id="contact"
-      className="relative pt-24 sm:pt-32 pb-12 border-t border-white/10 overflow-hidden"
+      className="snap-start relative pt-24 sm:pt-32 pb-12 border-t border-white/10 overflow-hidden"
     >
       {/* Subtle warm radial footer glow */}
       <div
@@ -186,7 +186,7 @@ export default function Contact() {
             transition={{ duration: 0.25 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#121216]/95 backdrop-blur-xl border border-[#D4AF37]/50 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+            className="fixed bottom-20 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-[#121216]/95 backdrop-blur-xl border border-[#D4AF37]/50 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
           >
             <div className="w-7 h-7 rounded-full bg-[#D4AF37]/20 flex items-center justify-center text-[#D4AF37]">
               <Check className="w-4 h-4" />

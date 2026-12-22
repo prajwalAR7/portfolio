@@ -11,7 +11,7 @@ const categoryIcons = {
 
 export default function Skills() {
   return (
-    <section id="skills" className="relative py-24 sm:py-32">
+    <section id="skills" className="snap-start relative py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* Section Header */}
         <motion.div

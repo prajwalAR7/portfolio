@@ -28,6 +28,7 @@ export const personalInfo = {
 
 export const navLinks = [
   { label: 'About', href: '#about', id: 'about' },
+  { label: 'Education', href: '#education', id: 'education' },
   { label: 'Projects', href: '#projects', id: 'projects' },
   { label: 'Skills', href: '#skills', id: 'skills' },
   { label: 'Contact', href: '#contact', id: 'contact' },
@@ -140,48 +141,49 @@ export const projectsData = [
   },
 ];
 
+export const educationData = [
+  {
+    id: 'btech',
+    year: '[START YEAR] - Present',
+    title: 'B.Tech [DEGREE]',
+    school: 'KL University, Vaddeswaram',
+    bullets: [
+      'CGPA [CGPA]',
+      'Cryptography & information security',
+      'SOA & microservices, DevSecOps',
+    ],
+  },
+  {
+    id: 'intermediate',
+    year: '[YEARS]',
+    title: 'Intermediate (12th)',
+    school: '[COLLEGE]',
+    bullets: ['[SCORE]', '[STREAM]'],
+  },
+  {
+    id: 'secondary',
+    year: '[YEARS]',
+    title: 'Secondary (10th)',
+    school: '[SCHOOL]',
+    bullets: ['[SCORE]', '[BOARD]'],
+  },
+];
+
 export const skillsData = [
   {
-    category: 'Languages',
-    subtitle: 'Core syntax & systems fluency',
-    items: ['Java', 'JavaScript (ES6+)', 'TypeScript', 'Python', 'SQL', 'Bash'],
-  },
-  {
-    category: 'Backend & Microservices',
-    subtitle: 'Distributed APIs & security',
-    items: [
-      'Spring Boot',
-      'Spring Cloud Gateway',
-      'Spring Security',
-      'RESTful APIs',
-      'WebSockets',
-      'Node.js & Express',
-      'JWT & OAuth2',
-    ],
-  },
-  {
     category: 'Frontend',
-    subtitle: 'Responsive interfaces & motion',
-    items: [
-      'React',
-      'Tailwind CSS',
-      'Framer Motion',
-      'Vite',
-      'HTML5 & CSS3',
-      'UI Architecture',
-    ],
+    items: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion'],
   },
   {
-    category: 'Databases & DevOps',
-    subtitle: 'Persistence, containers & delivery',
-    items: [
-      'PostgreSQL',
-      'Redis',
-      'Docker',
-      'Docker Compose',
-      'Kubernetes',
-      'GitHub Actions',
-      'Linux',
-    ],
+    category: 'Backend',
+    items: ['Java', 'Spring Boot', 'Maven', 'Eureka', 'API Gateway'],
+  },
+  {
+    category: 'DevOps',
+    items: ['Docker', 'Git & GitHub', 'Kubernetes', 'Vercel'],
+  },
+  {
+    category: 'Security',
+    items: ['OWASP Top 10', 'SonarQube', 'OWASP ZAP', 'Trivy', 'Cryptography'],
   },
 ];

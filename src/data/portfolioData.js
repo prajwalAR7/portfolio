@@ -23,7 +23,7 @@ export const personalInfo = {
   resumePath: '/resume.pdf',
   email: 'arprajwal2617@gmail.com', // Replace with your preferred email address
   location: 'India',
-  availability: 'Open to Software Engineering & Backend Internships / Roles',
+  availability: 'Open to Software Engineering & Fullstack Developer Roles',
 };
 
 export const navLinks = [
@@ -94,78 +94,80 @@ export const projectsData = [
       'Responsive React storefront for property discovery & booking',
     ],
     githubUrl: 'https://github.com/prajwalAR7/PrimeHaven',
-    liveUrl: '', // Add your live deployment URL when ready
+    liveUrl: 'prime-haven-vert.vercel.app', // Add your live deployment URL when ready
     isPlaceholder: false,
   },
   // Placeholder Project 02 — Replace with your own project details anytime
   {
-    id: 'devsecops-pipeline',
+  {
+    id: 'tejas-biryani-zone',
     number: '02',
-    eyebrow: 'DEVSECOPS AUTOMATION',
-    category: 'Backend',
-    title: 'Cloud-Native DevSecOps Pipeline',
+    eyebrow: 'FULL-STACK WEB APP',
+    category: 'Full Stack', // or 'Frontend' depending on your filter categories
+    title: 'Tejas Biryani Zone',
     description:
-      'Automated container security scanning, policy-as-code checks, and zero-downtime Kubernetes deployment orchestration.',
-    techStack: ['Docker', 'Kubernetes', 'GitHub Actions', 'Trivy', 'Terraform'],
-    image: '/projects/devsecops.png',
-    architectureLabel: 'Push → SAST & Container Scan → Rollout',
+      'Responsive restaurant web application featuring an interactive menu, smooth cart management, and a streamlined online ordering experience.',
+    techStack: ['React', 'JavaScript', 'Tailwind CSS', 'Node.js', 'postgres db'], // update with your actual stack
+    image: '/projects/tejasbiryanizone.png', // update with your image path
+    architectureLabel: 'Menu Browse → Cart & Order → Confirmation',
     highlights: [
-      'Automated Trivy CVE gating & SBOM generation per commit',
-      'Declarative Terraform infra provisioning with drift checks',
-      'Progressive canary rollouts with health-probe rollbacks',
+      'Dynamic menu browsing with category filtering and item customization',
+      'Persistent cart state with real-time pricing and quantity updates',
+      'Mobile-first responsive UI built for fast browsing and ordering',
     ],
-    githubUrl: 'https://github.com/prajwalAR7',
-    liveUrl: '',
-    isPlaceholder: true,
+    githubUrl: 'https://github.com/prajwalAR7/tejas-biryani-zone', // update with the specific repo URL
+    liveUrl: 'https://tejasbiryani.vercel.app/', // add your deployed link here
+    isPlaceholder: false,
   },
   // Placeholder Project 03 — Replace with your own project details anytime
   {
-    id: 'encrypted-messaging',
+    {
+    id: 'personal-portfolio',
     number: '03',
-    eyebrow: 'SECURITY & CRYPTOGRAPHY',
-    category: 'Backend',
-    title: 'Encrypted Messaging & Auth Service',
+    eyebrow: 'FRONTEND & UI ENGINEERING',
+    category: 'Frontend', // or 'Full Stack' depending on your filter categories
+    title: 'Personal Developer Portfolio',
     description:
-      'End-to-end encrypted real-time messaging microservice with JWT refresh rotation, Argon2id hashing, and Redis pub/sub.',
-    techStack: ['Spring Security', 'WebSockets', 'Redis', 'JWT', 'PostgreSQL'],
-    image: '/projects/messaging.png',
-    architectureLabel: 'E2EE Handshake → Relay → Key Rotation',
+      'Interactive developer portfolio built with Vite and deployed on Vercel, featuring custom cursor animations, kinetic text effects, paginated project showcases, and an embedded internship resume.',
+    techStack: ['React', 'Vite', 'JavaScript', 'CSS3', 'Vercel'],
+    image: '/projects/portfolio.png', // update with your actual screenshot path
+    architectureLabel: 'Component Layout → Animations → Vercel Edge',
     highlights: [
-      'Short-lived access tokens with rotating refresh family tracking',
-      'Low-latency STOMP/WebSocket message fan-out via Redis Pub/Sub',
-      'Hardened Argon2id credential storage & replay protection',
+      'Custom interactive cursor and smooth text animations for engaging UX',
+      'Paginated project showcase with structured architecture summaries',
+      'Embedded internship resume viewer with fast, edge-cached Vercel hosting',
     ],
-    githubUrl: 'https://github.com/prajwalAR7',
-    liveUrl: '',
-    isPlaceholder: true,
+    githubUrl: 'https://github.com/prajwalAR7', // update with the specific repo URL
+    liveUrl: 'https://prajwalar.vercel.app',
+    isPlaceholder: false,
   },
 ];
 
 export const educationData = [
   {
     id: 'btech',
-    year: '[START YEAR] - Present',
-    title: 'B.Tech [DEGREE]',
+    year: '[2024] - Present',
+    title: 'B.Tech [Computer science & information technology]',
     school: 'KL University, Vaddeswaram',
     bullets: [
-      'CGPA [CGPA]',
-      'Cryptography & information security',
+      'CGPA [8.0]',
+      'Computer science & information security',
       'SOA & microservices, DevSecOps',
     ],
   },
   {
-    id: 'intermediate',
-    year: '[YEARS]',
-    title: 'Intermediate (12th)',
-    school: '[COLLEGE]',
-    bullets: ['[SCORE]', '[STREAM]'],
+    id: 'Pre-university',
+    year: '[2022-2024]',
+    title: '2nd Pre-univerisity (12th)',
+    school: '[Deeksha Pre-university college banglore]',
+    bullets: ['Marks [513-->85.5%]', '[PCMB]'],
   },
   {
     id: 'secondary',
-    year: '[YEARS]',
+    year: '[2021-2022]',
     title: 'Secondary (10th)',
-    school: '[SCHOOL]',
-    bullets: ['[SCORE]', '[BOARD]'],
+    school: '[Sri Vishweswariah high school bellary]',
+    bullets: ['Marks [573-->91.68%]', '[State board of karnataka]'],
   },
 ];
 

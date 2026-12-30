@@ -98,7 +98,7 @@ export const projectsData = [
     isPlaceholder: false,
   },
   // Placeholder Project 02 — Replace with your own project details anytime
-  {
+
   {
     id: 'tejas-biryani-zone',
     number: '02',
@@ -120,8 +120,8 @@ export const projectsData = [
     isPlaceholder: false,
   },
   // Placeholder Project 03 — Replace with your own project details anytime
+
   {
-    {
     id: 'personal-portfolio',
     number: '03',
     eyebrow: 'FRONTEND & UI ENGINEERING',

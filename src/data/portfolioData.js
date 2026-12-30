@@ -108,7 +108,7 @@ export const projectsData = [
     description:
       'Responsive restaurant web application featuring an interactive menu, smooth cart management, and a streamlined online ordering experience.',
     techStack: ['React', 'JavaScript', 'Tailwind CSS', 'Node.js', 'postgres db'], // update with your actual stack
-    image: '/projects/tejasbiryanizone.png', // update with your image path
+    image: 'c:\Users\Prajwal A R\OneDrive\Pictures\Screenshots\projectstejasbiryanizone.png', // update with your image path
     architectureLabel: 'Menu Browse → Cart & Order → Confirmation',
     highlights: [
       'Dynamic menu browsing with category filtering and item customization',
